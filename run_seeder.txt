@@ -1,0 +1,6 @@
+open powershell
+$env:SPRING_PROFILES_ACTIVE = "seed-test-data"
+
+.\run.ps1
+
+Remove-Item Env:SPRING_PROFILES_ACTIVE -ErrorAction SilentlyContinue
