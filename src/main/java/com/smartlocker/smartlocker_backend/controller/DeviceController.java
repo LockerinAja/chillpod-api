@@ -8,6 +8,7 @@ import com.smartlocker.smartlocker_backend.entity.Device;
 import com.smartlocker.smartlocker_backend.entity.LockerCompartment;
 import com.smartlocker.smartlocker_backend.service.DeviceService;
 import com.smartlocker.smartlocker_backend.service.LockerCompartmentService;
+import com.smartlocker.smartlocker_backend.service.MqttPublisherService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,21 @@ public class DeviceController {
 
     private final DeviceService deviceService;
     private final LockerCompartmentService lockerCompartmentService;
+//    private final MqttPublisherService mqttService;
+//
+//    @PostMapping("/test-mqtt")
+//    public ResponseEntity<ApiResponse> testMqtt(){
+//
+//        mqttService.unlock("12");
+//
+//        return ResponseEntity.ok(
+//                ApiResponse.success(
+//                        HttpStatus.OK,
+//                        "success",
+//                        null
+//                )
+//        );
+//    }
 
     // End point buat cek status BE
     @GetMapping("/health")

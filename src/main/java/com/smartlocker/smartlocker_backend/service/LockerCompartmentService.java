@@ -7,12 +7,14 @@ import com.smartlocker.smartlocker_backend.repository.PackageRepository;
 import com.smartlocker.smartlocker_backend.util.Utility;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import com.smartlocker.smartlocker_backend.repository.CredentialRepository;
 
 import java.util.UUID;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class LockerCompartmentService {
@@ -25,6 +27,7 @@ public class LockerCompartmentService {
     @Transactional
     public Optional<LockerCompartment> authenticatePin(String pin){
         if(pin == null || pin.isBlank()){
+            log.info("Pin is empty or null");
             return Optional.empty();
         }
 
@@ -33,6 +36,8 @@ public class LockerCompartmentService {
         Optional<Credential> credential = credentialRepository.findByPinHash(pinHash);
 
         if(credential.isEmpty()){
+            log.info("Pin is invalid");
+
             return Optional.empty();
         }
 
@@ -45,6 +50,7 @@ public class LockerCompartmentService {
     @Transactional
     public void updateLockerDoorStatus(String status, LockerCompartment locker){
         if (!status.equals("OPEN") && !status.equals("CLOSED")){
+            log.info("Invalid status");
             return;
         }
 

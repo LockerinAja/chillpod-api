@@ -36,3 +36,4 @@ build/
 
 /src/main/resources/test-data/
 /src/main/java/com/smartlocker/smartlocker_backend/seeder/TestDataSeeder.java
+emqxsl-ca.crt
