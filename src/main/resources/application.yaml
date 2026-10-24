@@ -1,3 +1,48 @@
+app:
+  cors:
+    allowed-origins:
+      - ${CORS_ORIGIN}
+    allowed-methods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - PATCH
+      - OPTIONS
+  supabase:
+    issuer: ${SUPABASE_ISSUER_URL}
+    jwks: ${SUPABASE_JWKS_URL}
+  mqtt:
+    url: ${MQTT_URL}
+    username: ${MQTT_USERNAME}
+    password: ${MQTT_PASSWORD}
+    client-id: ${MQTT_CLIENT_ID}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+server:
+  port: ${SERVER_PORT:8080}
+
 spring:
   application:
     name: chillpod-api
+  datasource:
+    url: ${DB_URL}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  threads:
+    virtual:
+      enabled: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
