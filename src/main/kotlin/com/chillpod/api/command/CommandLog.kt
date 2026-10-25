@@ -1,5 +1,6 @@
 package com.chillpod.api.command
 
+import com.chillpod.api.common.LowercaseEnumConverter
 import jakarta.persistence.*
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
@@ -9,7 +10,13 @@ import java.util.*
 
 enum class CommandType { UNLOCK, DEACTIVATE, ACTIVATE, MAINTENANCE, COOLER_OFF, RESET }
 
+@Converter(autoApply = true)
+class CommandTypeConverter : LowercaseEnumConverter<CommandType>(CommandType::class.java)
+
 enum class CommandState { PENDING, SUCCESS, FAILED }
+
+@Converter(autoApply = true)
+class CommandStateConverter : LowercaseEnumConverter<CommandState>(CommandState::class.java)
 
 @Entity
 @Table(name = "command_log")
@@ -17,12 +24,10 @@ class CommandLog(
     var boxId: UUID,
     var locationId: UUID,
     var userId: UUID,
-    @Enumerated(EnumType.STRING)
     var type: CommandType,
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     var params: Map<String, Any?>? = null,
-    @Enumerated(EnumType.STRING)
     var state: CommandState = CommandState.PENDING,
     var error: String? = null,
     var createdAt: Instant = Instant.now(),

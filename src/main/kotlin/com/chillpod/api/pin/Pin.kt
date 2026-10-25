@@ -1,5 +1,6 @@
 package com.chillpod.api.pin
 
+import com.chillpod.api.common.LowercaseEnumConverter
 import jakarta.persistence.*
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
@@ -10,13 +11,15 @@ import java.util.*
 
 enum class PinType { CUSTOMER, DELIVERY }
 
+@Converter(autoApply = true)
+class PinTypeConverter : LowercaseEnumConverter<PinType>(PinType::class.java)
+
 @Entity
 @Table(name = "pins")
 class Pin(
     var bookingId: UUID,
     var boxId: UUID,
     var locationId: UUID,
-    @Enumerated(EnumType.STRING)
     var type: PinType,
     var salt: String,
     var hash: String,

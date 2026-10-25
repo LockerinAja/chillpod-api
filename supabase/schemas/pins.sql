@@ -4,7 +4,7 @@ CREATE TABLE public.pins
     booking_id  uuid        NOT NULL REFERENCES public.bookings (id) ON DELETE CASCADE,
     box_id      uuid        NOT NULL REFERENCES public.boxes (id),
     location_id uuid        NOT NULL REFERENCES public.locations (id),
-    type        text        NOT NULL CHECK (type IN ('CUSTOMER', 'DELIVERY')),
+    type        text        NOT NULL CHECK (type IN ('customer', 'delivery')),
     salt        text        NOT NULL,
     hash        text        NOT NULL,
     valid_from  timestamptz NOT NULL,

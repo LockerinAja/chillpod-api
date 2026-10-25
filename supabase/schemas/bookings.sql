@@ -4,19 +4,19 @@ CREATE TABLE public.bookings
     box_id              uuid        NOT NULL REFERENCES public.boxes (id),
     location_id         uuid        NOT NULL REFERENCES public.locations (id),
     user_id             uuid        NOT NULL,
-    mode                text        NOT NULL CHECK (mode IN ('NORMAL', 'COOLING')),
+    mode                text        NOT NULL CHECK (mode IN ('normal', 'cooling')),
     start_time          timestamptz NOT NULL,
     end_time            timestamptz NOT NULL,
     time_range          tstzrange GENERATED ALWAYS AS (tstzrange(start_time, end_time, '[)')) stored,
-    status              text        NOT NULL DEFAULT 'BOOKED'
-        CHECK (status IN ('BOOKED', 'IN_USE', 'DELIVERED', 'PICKED_UP', 'OVERDUE', 'COMPLETED', 'CANCELLED')),
+    status              text        NOT NULL DEFAULT 'booked'
+        CHECK (status IN ('booked', 'in_use', 'delivered', 'picked_up', 'overdue', 'completed', 'cancelled')),
     delivery_pin_issued boolean     NOT NULL DEFAULT FALSE,
     delivery_pin_used   boolean     NOT NULL DEFAULT FALSE,
     created_at          timestamptz NOT NULL DEFAULT now(),
     updated_at          timestamptz NOT NULL DEFAULT now(),
     CHECK (end_time > start_time),
     constraint          bookings_no_overlap EXCLUDE USING gist (box_id WITH =, time_range WITH &&)
-        WHERE (status <> 'CANCELLED')
+        WHERE (status <> 'cancelled')
 );
 
 CREATE INDEX bookings_location_status_start_idx ON public.bookings (location_id, status, start_time);

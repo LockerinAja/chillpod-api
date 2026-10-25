@@ -4,8 +4,8 @@ CREATE TABLE public.boxes
     location_id uuid        NOT NULL REFERENCES public.locations (id) ON DELETE CASCADE,
     label       text        NOT NULL,
     has_cooler  boolean     NOT NULL DEFAULT TRUE,
-    admin_state text        NOT NULL DEFAULT 'AVAILABLE'
-        CHECK (admin_state IN ('AVAILABLE', 'DEACTIVATED', 'MAINTENANCE')),
+    admin_state text        NOT NULL DEFAULT 'available'
+        CHECK (admin_state IN ('available', 'deactivated', 'maintenance')),
     created_at  timestamptz NOT NULL DEFAULT now(),
     UNIQUE (location_id, label)
 );

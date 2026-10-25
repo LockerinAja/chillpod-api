@@ -1,5 +1,6 @@
 package com.chillpod.api.booking
 
+import com.chillpod.api.common.LowercaseEnumConverter
 import jakarta.persistence.*
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
@@ -10,7 +11,13 @@ import java.util.*
 
 enum class BookingMode { NORMAL, COOLING }
 
+@Converter(autoApply = true)
+class BookingModeConverter : LowercaseEnumConverter<BookingMode>(BookingMode::class.java)
+
 enum class BookingStatus { BOOKED, IN_USE, DELIVERED, PICKED_UP, OVERDUE, COMPLETED, CANCELLED }
+
+@Converter(autoApply = true)
+class BookingStatusConverter : LowercaseEnumConverter<BookingStatus>(BookingStatus::class.java)
 
 @Entity
 @Table(name = "bookings")
@@ -18,11 +25,9 @@ class Booking(
     var boxId: UUID,
     var locationId: UUID,
     var userId: UUID,
-    @Enumerated(EnumType.STRING)
     var mode: BookingMode,
     var startTime: Instant,
     var endTime: Instant,
-    @Enumerated(EnumType.STRING)
     var status: BookingStatus = BookingStatus.BOOKED,
     var deliveryPinIssued: Boolean = false,
     var deliveryPinUsed: Boolean = false,

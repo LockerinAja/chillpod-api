@@ -1,5 +1,6 @@
 package com.chillpod.api.box
 
+import com.chillpod.api.common.LowercaseEnumConverter
 import jakarta.persistence.*
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
@@ -8,13 +9,15 @@ import java.util.*
 
 enum class BoxAdminState { AVAILABLE, DEACTIVATED, MAINTENANCE }
 
+@Converter(autoApply = true)
+class BoxAdminStateConverter : LowercaseEnumConverter<BoxAdminState>(BoxAdminState::class.java)
+
 @Entity
 @Table(name = "boxes")
 class Box(
     var locationId: UUID,
     var label: String,
     var hasCooler: Boolean = true,
-    @Enumerated(EnumType.STRING)
     var adminState: BoxAdminState = BoxAdminState.AVAILABLE,
     var createdAt: Instant = Instant.now(),
 ) {
@@ -37,12 +40,12 @@ interface BoxRepository : JpaRepository<Box, UUID> {
         value = """
             SELECT b.* FROM boxes b
             WHERE b.location_id = :locationid
-              AND b.admin_state = 'AVAILABLE'
+              AND b.admin_state = 'available'
               AND (:cooling = FALSE OR b.has_cooler = TRUE)
               AND NOT EXISTS (
                 SELECT 1 FROM bookings bk
                 WHERE bk.box_id = b.id
-                  AND bk.status <> 'CANCELLED'
+                  AND bk.status <> 'cancelled'
                   AND bk.time_range && tstzrange(CAST(:startTime AS timestamptz), CAST(:endTime AS timestamptz), '[)')
               )
             ORDER BY b.label
