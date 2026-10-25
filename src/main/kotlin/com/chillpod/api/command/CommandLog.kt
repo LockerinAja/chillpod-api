@@ -1,6 +1,7 @@
 package com.chillpod.api.command
 
 import com.chillpod.api.common.LowercaseEnumConverter
+import com.fasterxml.jackson.annotation.JsonValue
 import jakarta.persistence.*
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
@@ -8,7 +9,12 @@ import org.springframework.data.jpa.repository.JpaRepository
 import java.time.Instant
 import java.util.*
 
-enum class CommandType { UNLOCK, DEACTIVATE, ACTIVATE, MAINTENANCE, COOLER_OFF, RESET }
+enum class CommandType {
+    UNLOCK, DEACTIVATE, ACTIVATE, MAINTENANCE_ON, MAINTENANCE_OFF, COOLER_OFF, RESET;
+
+    @JsonValue
+    fun toWire(): String = name.lowercase()
+}
 
 @Converter(autoApply = true)
 class CommandTypeConverter : LowercaseEnumConverter<CommandType>(CommandType::class.java)

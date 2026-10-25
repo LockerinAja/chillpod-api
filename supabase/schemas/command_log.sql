@@ -5,7 +5,8 @@ CREATE TABLE public.command_log
     location_id  uuid        NOT NULL REFERENCES public.locations (id),
     user_id      uuid        NOT NULL,
     type         text        NOT NULL
-        CHECK (type IN ('unlock', 'deactivate', 'activate', 'maintenance', 'cooler_off', 'reset')),
+        CHECK (type IN
+               ('unlock', 'deactivate', 'activate', 'maintenance_on', 'maintenance_off', 'cooler_off', 'reset')),
     params       jsonb,
     state        text        NOT NULL DEFAULT 'pending'
         CHECK (state IN ('pending', 'success', 'failed')),
