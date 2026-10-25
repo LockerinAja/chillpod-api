@@ -311,7 +311,7 @@ Test vector.
 
 ## 8. Changes
 
-- Any change to a topic, field, or enum bumps the contract version in this file and in
-  `../../../../Downloads/openapi.yaml` when both are affected.
+- Any change to a topic, field, or enum bumps the contract version in this file and in `openapi.yaml` when both are
+  affected.
 - Breaking changes increment `v` in the payloads and require firmware and backend to support both values during rollout.
 - Additions of optional fields do not require a bump of `v`.

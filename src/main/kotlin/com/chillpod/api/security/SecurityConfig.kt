@@ -36,7 +36,7 @@ class SecurityConfig(
             .csrf { it.disable() }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests { auth ->
-                auth.requestMatchers("/actuator/health").permitAll()
+                auth.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 if (docsPublic) {
                     auth.requestMatchers(
                         "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/v3/api-docs.yaml"

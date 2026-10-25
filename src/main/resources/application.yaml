@@ -18,7 +18,19 @@ app:
     password: ${MQTT_PASSWORD}
     client-id: ${MQTT_CLIENT_ID}
 
+hibernate:
+  jdbc:
+    time-zone: UTC
+
 management:
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+      group:
+        azure:
+          include: ping,db
   endpoints:
     web:
       exposure:
