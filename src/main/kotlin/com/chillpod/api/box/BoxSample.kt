@@ -10,6 +10,7 @@ import java.util.*
 class BoxSample(
     var boxId: UUID,
     var ts: Instant,
+    @Column(name = "temperature_c")
     var temperatureC: Float?,
     var humidityPct: Float?,
     var objectPresent: Boolean,

@@ -15,16 +15,20 @@ enum class DeviceEventType {
     }
 }
 
+sealed interface InboundMsg {
+    val v: Int
+}
+
 data class StatusMsg(
-    val v: Int,
+    override val v: Int,
     val state: String,
     val ts: Instant? = null,
     val fw: String? = null,
     val boxCount: Int? = null,
-)
+) : InboundMsg
 
 data class ReadingMsg(
-    val v: Int,
+    override val v: Int,
     val ts: Instant,
     val temperatureC: Double? = null,
     val humidityPct: Double? = null,
@@ -32,7 +36,7 @@ data class ReadingMsg(
     val doorOpen: Boolean,
     val locked: Boolean,
     val coolerOn: Boolean,
-)
+) : InboundMsg
 
 data class EventDataMsg(
     val pinId: UUID? = null,
@@ -43,28 +47,28 @@ data class EventDataMsg(
 )
 
 data class EventMsg(
-    val v: Int,
+    override val v: Int,
     val eventId: UUID,
     val ts: Instant,
     val type: String,
     val queued: Boolean = false,
     val data: EventDataMsg? = null,
-)
+) : InboundMsg
 
 data class CommandResultMsg(
-    val v: Int,
+    override val v: Int,
     val commandId: UUID,
     val boxId: UUID,
     val ok: Boolean,
     val error: String? = null,
     val ts: Instant,
-)
+) : InboundMsg
 
 data class PongMsg(
-    val v: Int,
+    override val v: Int,
     val pingId: UUID,
     val ts: Instant,
-)
+) : InboundMsg
 
 data class CommandMsg(
     val v: Int = CONTRACT_VERSION,
