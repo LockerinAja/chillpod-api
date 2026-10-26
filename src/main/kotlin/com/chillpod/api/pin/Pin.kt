@@ -53,4 +53,9 @@ interface PinRepository : JpaRepository<Pin, UUID> {
                 "AND p.usedAt IS NULL AND p.revokedAt IS NULL"
     )
     fun revokeDeliveryPins(bookingId: UUID, now: Instant): Int
+
+    @Transactional
+    @Modifying(clearAutomatically = true)
+    @Query("UPDATE Pin p SET p.revokedAt = :now WHERE p.bookingId = :bookingId AND p.revokedAt IS NULL")
+    fun revokeAll(bookingId: UUID, now: Instant): Int
 }

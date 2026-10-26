@@ -31,17 +31,17 @@ class MqttPublisher(
     }
 
     @Synchronized
-    fun publishPins(locId: UUID, boxes: List<BoxFlagMsg>, pins: List<PinMsg>): CompletableFuture<Unit> {
+    fun publishConfig(locId: UUID, boxes: List<BoxFlagMsg>, pins: List<PinMsg>): CompletableFuture<Unit> {
         val revision = lastRevision.merge(locId, System.currentTimeMillis()) { last, candidate ->
             maxOf(candidate, last + 1)
         }!!
-        val message = PinListMsg(
+        val message = ConfigMsg(
             generatedAt = nowSeconds(),
             revision = revision,
             box = boxes,
             pin = pins,
         )
-        return send(Topics.pin(locId), message, retain = true)
+        return send(Topics.config(locId), message, retain = true)
     }
 
     fun publishPing(locId: UUID, pingId: UUID): CompletableFuture<Unit> =

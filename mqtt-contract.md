@@ -15,10 +15,10 @@ Version 1.0.0. Applies to the ESP32 firmware and the Spring Boot backend.
 
 ## 2. Credentials and ACLs
 
-| Client  | Username      | Client ID     | Publish                                                                                                                                                               | Subscribe                                                             |
-|---------|---------------|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
-| Device  | `dev-{locId}` | `dev-{locId}` | `locker/{locId}/status`, `locker/{locId}/event`, `locker/{locId}/box/+/reading`, `locker/{locId}/box/+/event`, `locker/{locId}/command-result`, `locker/{locId}/pong` | `locker/{locId}/command`, `locker/{locId}/pin`, `locker/{locId}/ping` |
-| Backend | `backend`     | `backend-1`   | `locker/#`                                                                                                                                                            | `locker/#`                                                            |
+| Client  | Username      | Client ID     | Publish                                                                                                                                                               | Subscribe                                                                |
+|---------|---------------|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
+| Device  | `dev-{locId}` | `dev-{locId}` | `locker/{locId}/status`, `locker/{locId}/event`, `locker/{locId}/box/+/reading`, `locker/{locId}/box/+/event`, `locker/{locId}/command-result`, `locker/{locId}/pong` | `locker/{locId}/command`, `locker/{locId}/config`, `locker/{locId}/ping` |
+| Backend | `backend`     | `backend-1`   | `locker/#`                                                                                                                                                            | `locker/#`                                                               |
 
 - The backend uses a persistent session (clean start false) with a fixed client ID. Only one backend instance may run.
 - The device uses a persistent session so QoS 1 messages are held while it is briefly offline.
@@ -36,7 +36,7 @@ All topics start with `locker/{locId}/`.
 | `command-result`      | device to backend | 1   | no       | Command results                    |
 | `pong`                | device to backend | 1   | no       | Ping replies                       |
 | `command`             | backend to device | 1   | no       | Commands                           |
-| `pin`                 | backend to device | 1   | yes      | Full valid PIN list and box flags  |
+| `config`              | backend to device | 1   | yes      | Full valid PIN list and box flags  |
 | `ping`                | backend to device | 1   | no       | Latency probe                      |
 
 Backend subscriptions: `locker/+/status`, `locker/+/event`, `locker/+/box/+/reading`, `locker/+/box/+/event`,
@@ -193,15 +193,15 @@ ignores `ts`.
 }
 ```
 
-| Type              | Device behavior                                                                                                        |
-|-------------------|------------------------------------------------------------------------------------------------------------------------|
-| `unlock`          | Release the lock for about 5 seconds, then relock                                                                      |
-| `deactivate`      | Disable the keypad for the box. Remote `unlock` commands still work                                                    |
-| `activate`        | Enable the keypad for the box                                                                                          |
-| `maintenance_on`  | Acknowledge only. May show a marker on the LCD                                                                         |
-| `maintenance_off` | Acknowledge only                                                                                                       |
-| `cooler_off`      | Stop the cooler now and keep it off until the object is removed or the `cooling` flag changes in a later `pin` message |
-| `reset`           | Relock, clear local door and object state, and resume normal control                                                   |
+| Type              | Device behavior                                                                                                           |
+|-------------------|---------------------------------------------------------------------------------------------------------------------------|
+| `unlock`          | Release the lock for about 5 seconds, then relock                                                                         |
+| `deactivate`      | Disable the keypad for the box. Remote `unlock` commands still work                                                       |
+| `activate`        | Enable the keypad for the box                                                                                             |
+| `maintenance_on`  | Acknowledge only. May show a marker on the LCD                                                                            |
+| `maintenance_off` | Acknowledge only                                                                                                          |
+| `cooler_off`      | Stop the cooler now and keep it off until the object is removed or the `cooling` flag changes in a later `config` message |
+| `reset`           | Relock, clear local door and object state, and resume normal control                                                      |
 
 Rules.
 
@@ -209,9 +209,9 @@ Rules.
 - The device remembers the last 32 command ids. For a repeated id it replies with the stored result and does not act
   again.
 - The backend marks a command failed when no result arrives within 10 seconds.
-- `deactivate` and `activate` also arrive through the `pin` flags. The device applies whichever is newer.
+- `deactivate` and `activate` also arrive through the `config` flags. The device applies whichever is newer.
 
-### 5.2 pin
+### 5.2 config
 
 Published retained at QoS 1. The payload is the full current state for the location. Each new message replaces the
 previous one.
@@ -285,6 +285,7 @@ Sent every 30 seconds to each device that is online.
 
 ## 6. PIN hashing
 
+- PINs are 10 digits long.
 - Hash function is SHA-256.
 - Input is the raw salt bytes followed by the PIN as ASCII digit characters.
 - `hash = lowercase_hex(SHA256(salt_bytes || pin_ascii))`
@@ -298,12 +299,12 @@ Test vector.
 | Item       | Value                                                              |
 |------------|--------------------------------------------------------------------|
 | Salt (hex) | `00112233445566778899aabbccddeeff`                                 |
-| PIN        | `123456`                                                           |
+| PIN        | `0123456789`                                                       |
 | Hash       | `fa428631fb4073cc5e6214d936992475b0cd484a2fb30fcdd988bbd527543908` |
 
 ## 7. Connection behavior
 
-- Device connect sequence is connect with LWT, publish `status` online, subscribe to `command`, `pin`, `ping`, then
+- Device connect sequence is connect with LWT, publish `status` online, subscribe to `command`, `config`, `ping`, then
   flush queued event.
 - Keepalive is 30 seconds for both clients.
 - Both clients reconnect automatically with exponential backoff capped at 30 seconds.

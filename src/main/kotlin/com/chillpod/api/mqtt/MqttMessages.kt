@@ -96,7 +96,7 @@ data class PinMsg(
     val singleUse: Boolean,
 )
 
-data class PinListMsg(
+data class ConfigMsg(
     val v: Int = CONTRACT_VERSION,
     val generatedAt: Instant,
     val revision: Long,

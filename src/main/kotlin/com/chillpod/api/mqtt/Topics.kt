@@ -22,7 +22,7 @@ object Topics {
 
     fun command(locId: UUID) = "$ROOT/$locId/command"
 
-    fun pin(locId: UUID) = "$ROOT/$locId/pin"
+    fun config(locId: UUID) = "$ROOT/$locId/config"
 
     fun ping(locId: UUID) = "$ROOT/$locId/ping"
 }
