@@ -11,7 +11,7 @@ class PinHasher {
     private val hex = HexFormat.of()
 
     fun newPin(): String = buildString(PIN_LENGTH) {
-        repeat(PIN_LENGTH) { append(random.nextInt(10)) }
+        repeat(PIN_LENGTH) { append(PIN_ALPHABET[random.nextInt(PIN_ALPHABET.length)]) }
     }
 
     fun newSalt(): String = hex.formatHex(ByteArray(16).also(random::nextBytes))
@@ -25,5 +25,6 @@ class PinHasher {
 
     private companion object {
         const val PIN_LENGTH = 10
+        const val PIN_ALPHABET = "0123456789ABCD"
     }
 }
