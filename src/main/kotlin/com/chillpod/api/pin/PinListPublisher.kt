@@ -54,7 +54,10 @@ class PinListPublisher(
             )
         }
         val cooling = bookingRepository.findAllByLocationIdAndStatusIn(locationId, COOLING_STATUSES)
-            .filter { it.mode == BookingMode.COOLING && !now.isBefore(it.startTime) && now.isBefore(it.endTime) }
+            .filter {
+                it.mode == BookingMode.COOLING && !it.coolerSuppressed &&
+                        !now.isBefore(it.startTime) && now.isBefore(it.endTime)
+            }
             .map { it.boxId }
             .toSet()
         val boxes = boxRepository.findAllByLocationId(locationId).map {

@@ -12,6 +12,7 @@ CREATE TABLE public.bookings
         CHECK (status IN ('booked', 'in_use', 'delivered', 'picked_up', 'overdue', 'completed', 'cancelled')),
     delivery_pin_issued boolean     NOT NULL DEFAULT FALSE,
     delivery_pin_used   boolean     NOT NULL DEFAULT FALSE,
+    cooler_suppressed   boolean     NOT NULL DEFAULT FALSE,
     created_at          timestamptz NOT NULL DEFAULT now(),
     updated_at          timestamptz NOT NULL DEFAULT now(),
     CHECK (end_time > start_time),

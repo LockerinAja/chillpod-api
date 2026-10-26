@@ -245,10 +245,10 @@ previous one.
 
 Box flags.
 
-| Field     | Meaning                                                                                                                      |
-|-----------|------------------------------------------------------------------------------------------------------------------------------|
-| `enabled` | False only while the box is Deactivated. The keypad is disabled for a disabled box                                           |
-| `cooling` | True while a Cooling mode booking is running on the box. The cooler may run only while this is true and an object is present |
+| Field     | Meaning                                                                                                                                                        |
+|-----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `enabled` | False only while the box is Deactivated. The keypad is disabled for a disabled box                                                                             |
+| `cooling` | True while a Cooling booking is running on the box and its cooler has not been turned off. The cooler may run only while this is true and an object is present |
 
 PIN fields.
 
@@ -285,7 +285,7 @@ Sent every 30 seconds to each device that is online.
 
 ## 6. PIN hashing
 
-- PINs are 10 digits long.
+- PINs are 10 characters long, 0-9A-D, uppercase.
 - Hash function is SHA-256.
 - Input is the raw salt bytes followed by the PIN as ASCII digit characters.
 - `hash = lowercase_hex(SHA256(salt_bytes || pin_ascii))`
@@ -299,8 +299,8 @@ Test vector.
 | Item       | Value                                                              |
 |------------|--------------------------------------------------------------------|
 | Salt (hex) | `00112233445566778899aabbccddeeff`                                 |
-| PIN        | `0123456789`                                                       |
-| Hash       | `fa428631fb4073cc5e6214d936992475b0cd484a2fb30fcdd988bbd527543908` |
+| PIN        | `01234567AB`                                                       |
+| Hash       | `2b3543da626c52601983489d382c0d4c2490312802a20101a2b01459d663732b` |
 
 ## 7. Connection behavior
 

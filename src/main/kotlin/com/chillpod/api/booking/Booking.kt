@@ -31,6 +31,7 @@ class Booking(
     var status: BookingStatus = BookingStatus.BOOKED,
     var deliveryPinIssued: Boolean = false,
     var deliveryPinUsed: Boolean = false,
+    var coolerSuppressed: Boolean = false,
     var createdAt: Instant = Instant.now(),
     var updatedAt: Instant = Instant.now(),
 ) {
