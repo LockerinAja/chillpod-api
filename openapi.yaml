@@ -1,0 +1,324 @@
+openapi: 3.0.1
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+security:
+- bearerAuth: []
+paths:
+  /api/bookings:
+    get:
+      tags:
+      - Booking
+      summary: "List own bookings by scope active, upcoming or past"
+      operationId: listBookings
+      parameters:
+      - name: scope
+        in: query
+        required: false
+        schema:
+          type: string
+          default: active
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BookingDto"
+    post:
+      tags:
+      - Booking
+      summary: Create a booking and receive the customer PIN once
+      operationId: createBooking
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingRequest"
+        required: true
+      responses:
+        "404":
+          description: not_found
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CreateBookingResponse"
+        "409":
+          description: booking_conflict
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CreateBookingResponse"
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CreateBookingResponse"
+        "422":
+          description: invalid_duration or invalid_start
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CreateBookingResponse"
+  /api/bookings/{id}/delivery-pin:
+    post:
+      tags:
+      - PIN
+      summary: "Create a Delivery PIN, returned once"
+      operationId: createDeliveryPin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DeliveryPinResponse"
+  /api/bookings/{id}/cancel:
+    post:
+      tags:
+      - Booking
+      summary: Cancel a booking before it starts
+      operationId: cancelBooking
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "409":
+          description: booking_not_cancellable
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BookingDto"
+        "404":
+          description: not_found
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BookingDto"
+  /api/me:
+    get:
+      tags:
+      - Meta
+      summary: Identity of the caller
+      operationId: getMe
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+  /api/locations:
+    get:
+      tags:
+      - Location
+      summary: Locations with address and free box count
+      operationId: listLocations
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LocationDto"
+  /api/locations/{id}/availability:
+    get:
+      tags:
+      - Location
+      summary: "Free boxes for a mode, start and duration"
+      operationId: getAvailability
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: mode
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - NORMAL
+          - COOLING
+      - name: start
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: durationMin
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "404":
+          description: not_found
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AvailabilityResponse"
+        "422":
+          description: invalid_duration or invalid_start
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AvailabilityResponse"
+  /api/bookings/{id}:
+    get:
+      tags:
+      - Booking
+      summary: Get an own booking
+      operationId: getBooking
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "404":
+          description: not_found
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BookingDto"
+components:
+  schemas:
+    CreateBookingRequest:
+      type: object
+      properties:
+        locationId:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum:
+          - NORMAL
+          - COOLING
+        start:
+          type: string
+          format: date-time
+        durationMin:
+          type: integer
+          format: int32
+    BookingDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        locationName:
+          type: string
+        boxId:
+          type: string
+          format: uuid
+        boxLabel:
+          type: string
+        mode:
+          type: string
+          enum:
+          - NORMAL
+          - COOLING
+        status:
+          type: string
+          enum:
+          - BOOKED
+          - IN_USE
+          - DELIVERED
+          - PICKED_UP
+          - OVERDUE
+          - COMPLETED
+          - CANCELLED
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        durationMin:
+          type: integer
+          format: int64
+        deliveryPinIssued:
+          type: boolean
+        deliveryPinUsed:
+          type: boolean
+        coolerSuppressed:
+          type: boolean
+    CreateBookingResponse:
+      type: object
+      properties:
+        booking:
+          $ref: "#/components/schemas/BookingDto"
+        pin:
+          type: string
+    DeliveryPinResponse:
+      type: object
+      properties:
+        pin:
+          type: string
+        validTo:
+          type: string
+          format: date-time
+    MeResponse:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        role:
+          type: string
+        anonymous:
+          type: boolean
+    LocationDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        address:
+          type: string
+        freeNow:
+          type: integer
+          format: int32
+    AvailabilityResponse:
+      type: object
+      properties:
+        available:
+          type: boolean
+        freeBoxes:
+          type: integer
+          format: int32
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -20,3 +20,6 @@ class BookingEndedException(message: String = "Booking has ended") :
 
 class DeviceOfflineException(message: String = "Device is offline") :
     ApiException(ErrorCode.DEVICE_OFFLINE, message)
+
+class InvalidStartException(message: String = "Start must be now or within the next 30 days") :
+    ApiException(ErrorCode.INVALID_START, message)

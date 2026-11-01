@@ -13,7 +13,8 @@ enum class ErrorCode(val value: String, val status: HttpStatus) {
     BOOKING_NOT_CANCELLABLE("booking_not_cancellable", HttpStatus.CONFLICT),
     BOOKING_ENDED("booking_ended", HttpStatus.CONFLICT),
     DEVICE_OFFLINE("device_offline", HttpStatus.CONFLICT),
-    INTERNAL_ERROR("internal_error", HttpStatus.INTERNAL_SERVER_ERROR)
+    INTERNAL_ERROR("internal_error", HttpStatus.INTERNAL_SERVER_ERROR),
+    INVALID_START("invalid_start", HttpStatus.valueOf(422))
 }
 
 fun problemOf(code: ErrorCode, detail: String?): ProblemDetail =

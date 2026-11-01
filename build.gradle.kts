@@ -11,6 +11,14 @@ group = "com.chillpod"
 version = "0.0.1-SNAPSHOT"
 description = "chillpod-api"
 
+val envVariables = file(".env")
+    .readLines()
+    .filter { it.isNotBlank() && !it.startsWith("#") }
+    .associate {
+        val (key, value) = it.split("=", limit = 2)
+        key.trim() to value.trim()
+    }
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
@@ -55,6 +63,10 @@ openApi {
     customBootRun {
         args.set(listOf("--spring.profiles.active=dev"))
     }
+}
+
+tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
+    environment(envVariables)
 }
 
 tasks.withType<Test> {

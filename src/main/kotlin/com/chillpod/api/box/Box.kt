@@ -45,8 +45,9 @@ interface BoxRepository : JpaRepository<Box, UUID> {
               AND NOT EXISTS (
                 SELECT 1 FROM bookings bk
                 WHERE bk.box_id = b.id
-                  AND bk.status <> 'cancelled'
-                  AND bk.time_range && tstzrange(CAST(:startTime AS timestamptz), CAST(:endTime AS timestamptz), '[)')
+                  AND (bk.status = 'overdue'
+                       OR (bk.status <> 'cancelled'
+                           AND bk.time_range && tstzrange(CAST(:startTime AS timestamptz), CAST(:endTime AS timestamptz), '[)')))
               )
             ORDER BY b.label
         """,
