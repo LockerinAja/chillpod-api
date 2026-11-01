@@ -59,4 +59,13 @@ interface BookingRepository : JpaRepository<Booking, UUID> {
     @Modifying(clearAutomatically = true)
     @Query("UPDATE Booking b SET b.userId = :newUserId WHERE b.userId = :guestUserId")
     fun reassignUser(guestUserId: UUID, newUserId: UUID): Int
+
+    @Query(
+        "SELECT DISTINCT b.locationId FROM Booking b WHERE b.status IN :statuses AND " +
+                "((b.startTime > :from AND b.startTime <= :to) OR (b.endTime > :from AND b.endTime <= :to))"
+    )
+    fun findLocationIdsWithBoundaryBetween(statuses: Collection<BookingStatus>, from: Instant, to: Instant): List<UUID>
+
+    @Query("SELECT b.id FROM Booking b WHERE b.status IN :statuses AND b.endTime <= :now ORDER BY b.endTime")
+    fun findEndedIds(statuses: Collection<BookingStatus>, now: Instant): List<UUID>
 }

@@ -1,7 +1,10 @@
 package com.chillpod.api.box
 
 import jakarta.persistence.*
+import jakarta.transaction.Transactional
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
+import org.springframework.data.jpa.repository.Query
 import java.time.Instant
 import java.util.*
 
@@ -25,5 +28,9 @@ class BoxSample(
 
 interface BoxSampleRepository : JpaRepository<BoxSample, Long> {
     fun findAllByBoxIdAndTsBetweenOrderByTsAsc(boxId: UUID, from: Instant, to: Instant): List<BoxSample>
-    fun deleteByTsLessThan(cutoff: Instant): Long
+
+    @Transactional
+    @Modifying
+    @Query("DELETE FROM BoxSample s WHERE s.ts < :cutoff")
+    fun deleteOlderThan(cutoff: Instant): Int
 }
