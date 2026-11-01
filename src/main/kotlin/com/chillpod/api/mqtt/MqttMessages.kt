@@ -30,8 +30,8 @@ data class StatusMsg(
 data class ReadingMsg(
     override val v: Int,
     val ts: Instant,
-    val temperatureC: Double? = null,
-    val humidityPct: Double? = null,
+    val temperatureC: Float? = null,
+    val humidityPct: Float? = null,
     val objectPresent: Boolean,
     val doorOpen: Boolean,
     val locked: Boolean,

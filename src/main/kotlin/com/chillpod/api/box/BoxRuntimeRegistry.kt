@@ -25,8 +25,10 @@ class BoxRuntimeRegistry(
 ) {
     class LocationRuntime(val id: UUID, val partnerUserId: UUID?) {
         val boxes = ConcurrentHashMap<UUID, BoxRuntime>()
+
         @Volatile
         var online = false
+
         @Volatile
         var lastSeen: Instant = Instant.EPOCH
     }
@@ -51,6 +53,13 @@ class BoxRuntimeRegistry(
 
     fun staleLocations(now: Instant, maxAge: Duration): List<UUID> =
         locations.values.filter { it.online && Duration.between(it.lastSeen, now) > maxAge }.map { it.id }
+
+    fun onlineViews(): List<BoxRuntimeView> =
+        locations.values.filter { it.online }.flatMap { loc ->
+            loc.boxes.values.map { rt ->
+                BoxRuntimeView(rt.boxId, loc.id, rt.status, true, rt.reading, loc.lastSeen, rt.currentBookingId)
+            }
+        }.filter { it.reading != null }
 
     private fun load(locId: UUID): LocationRuntime {
         val partner = jdbc.queryForObject(

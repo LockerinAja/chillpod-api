@@ -112,6 +112,48 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/BookingDto"
+  /api/partner/boxes/{boxId}/samples:
+    get:
+      tags:
+      - Partner
+      summary: "Reduced sensor samples of an owned box, default last 24 hours"
+      operationId: getBoxSamples
+      parameters:
+      - name: boxId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SampleDto"
+        "400":
+          description: validation_error
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SampleDto"
   /api/me:
     get:
       tags:
@@ -286,6 +328,26 @@ components:
         validTo:
           type: string
           format: date-time
+    SampleDto:
+      type: object
+      properties:
+        ts:
+          type: string
+          format: date-time
+        temperatureC:
+          type: number
+          format: float
+        humidityPct:
+          type: number
+          format: float
+        objectPresent:
+          type: boolean
+        doorOpen:
+          type: boolean
+        locked:
+          type: boolean
+        coolerOn:
+          type: boolean
     MeResponse:
       type: object
       properties:
