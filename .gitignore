@@ -6,6 +6,7 @@ build/
 !**/src/test/**/build/
 .env*
 !.env.example
+.DS_Store
 
 ### STS ###
 .apt_generated

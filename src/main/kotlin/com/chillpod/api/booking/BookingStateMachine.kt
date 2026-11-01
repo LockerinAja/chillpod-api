@@ -164,7 +164,7 @@ class BookingStateMachine(
         locks.withLock(locId) {
             val now = clock.instant()
             val done = bookingAt(boxId, now)?.let { booking ->
-                val moved = transition(booking, ACTIVE_BOOKING_STATUSES, BookingStatus.COMPLETED, now)
+                val moved = transition(booking, ACTIVE_BOOKING_STATUSES, BookingStatus.COMPLETED, now, endNow = true)
                 if (moved) {
                     registry.box(locId, boxId)?.resetTracking(null)
                     pinService.revokeBookingPins(booking)
@@ -193,12 +193,22 @@ class BookingStateMachine(
         if (rt.trackedBookingId != booking.id) rt.resetTracking(booking.id)
     }
 
-    private fun transition(booking: Booking, from: Set<BookingStatus>, to: BookingStatus, ts: Instant): Boolean {
+    private fun transition(
+        booking: Booking,
+        from: Set<BookingStatus>,
+        to: BookingStatus,
+        ts: Instant,
+        endNow: Boolean = false,
+    ): Boolean {
         val old = tx.execute {
             val b = bookingRepository.findById(booking.id!!).orElse(null)
-            if (b == null || b.status !in from) null else b.status.also { b.status = to }
+            if (b == null || b.status !in from) null else b.status.also {
+                b.status = to
+                if (endNow && ts.isBefore(b.endTime)) b.endTime = ts
+            }
         } ?: return false
         booking.status = to
+        if (endNow && ts.isBefore(booking.endTime)) booking.endTime = ts
         events.publishEvent(
             BookingStatusChanged(booking.id!!, booking.boxId, booking.locationId, booking.userId, old, to, ts),
         )

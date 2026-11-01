@@ -15,7 +15,7 @@ CREATE TABLE public.bookings
     cooler_suppressed   boolean     NOT NULL DEFAULT FALSE,
     created_at          timestamptz NOT NULL DEFAULT now(),
     updated_at          timestamptz NOT NULL DEFAULT now(),
-    CHECK (end_time > start_time),
+    CHECK (end_time >= start_time),
     constraint          bookings_no_overlap EXCLUDE USING gist (box_id WITH =, time_range WITH &&)
         WHERE (status <> 'cancelled')
 );
