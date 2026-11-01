@@ -19,17 +19,17 @@ import java.time.Instant
 import java.util.*
 
 @Component
-class PinListPublisher(
+class ConfigPublisher(
     private val pinRepository: PinRepository,
     private val boxRepository: BoxRepository,
     private val bookingRepository: BookingRepository,
     private val locationRepository: LocationRepository,
     private val mqttPublisher: MqttPublisher,
 ) {
-    private val log = LoggerFactory.getLogger(PinListPublisher::class.java)
+    private val log = LoggerFactory.getLogger(ConfigPublisher::class.java)
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
-    fun onChanged(event: PinListChanged) = publish(event.locationId)
+    fun onChanged(event: ConfigChanged) = publish(event.locationId)
 
     @EventListener
     fun onConnected(event: MqttConnected) {
@@ -68,7 +68,7 @@ class PinListPublisher(
             )
         }
         mqttPublisher.publishConfig(locationId, boxes, pins).whenComplete { _, error ->
-            if (error != null) log.warn("pin list publish failed for {}", locationId, error)
+            if (error != null) log.warn("config publish failed for {}", locationId, error)
         }
     }
 

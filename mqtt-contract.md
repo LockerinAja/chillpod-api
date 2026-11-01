@@ -308,7 +308,7 @@ Test vector.
   flush queued event.
 - Keepalive is 30 seconds for both clients.
 - Both clients reconnect automatically with exponential backoff capped at 30 seconds.
-- While offline the device keeps the keypad and cooling control running from the saved PIN list and local state.
+- While offline the device keeps the keypad and cooling control running from the saved config and local state.
 
 ## 8. Changes
 

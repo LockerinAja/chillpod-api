@@ -16,7 +16,7 @@ import java.util.*
 
 data class IssuedPin(val pin: String, val validTo: Instant)
 
-data class PinListChanged(val locationId: UUID)
+data class ConfigChanged(val locationId: UUID)
 
 @Service
 class PinService(
@@ -61,7 +61,7 @@ class PinService(
         requestRepublish(booking.locationId)
     }
 
-    fun requestRepublish(locationId: UUID) = events.publishEvent(PinListChanged(locationId))
+    fun requestRepublish(locationId: UUID) = events.publishEvent(ConfigChanged(locationId))
 
     private fun issue(booking: Booking, type: PinType, validFrom: Instant, validTo: Instant): IssuedPin {
         val active = pinRepository.findActiveByLocationId(booking.locationId, Instant.now())

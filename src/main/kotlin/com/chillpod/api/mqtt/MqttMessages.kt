@@ -7,7 +7,7 @@ import java.util.*
 const val CONTRACT_VERSION = 1
 
 enum class DeviceEventType {
-    PIN_USED, DOOR_OPENED, DOOR_CLOSED, OBJECT_APPEARED, OBJECT_REMOVED, THERMAL_CUTOFF, KEYPAD_LOCKOUT, UNKNOWN;
+    PIN_USED, DOOR_OPENED, DOOR_CLOSED, OBJECT_APPEARED, OBJECT_REMOVED, UNKNOWN;
 
     companion object {
         fun fromWire(value: String): DeviceEventType =
