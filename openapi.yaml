@@ -238,6 +238,31 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/CommandAcceptedResponse"
+  /api/me/merge:
+    post:
+      tags:
+      - Meta
+      summary: Move a guest's bookings into the signed-in account
+      operationId: mergeGuest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MergeRequest"
+        required: true
+      responses:
+        "422":
+          description: invalid_guest_token
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MergeResponse"
+        "400":
+          description: validation_error
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MergeResponse"
   /api/bookings:
     get:
       tags:
@@ -448,12 +473,6 @@ paths:
           type: string
           format: uuid
       responses:
-        "403":
-          description: forbidden
-          content:
-            text/event-stream:
-              schema:
-                $ref: "#/components/schemas/SseEmitter"
         "200":
           description: OK
           content:
@@ -462,6 +481,12 @@ paths:
                 oneOf:
                 - $ref: "#/components/schemas/ReadingEvent"
                 - $ref: "#/components/schemas/BoxStatusEvent"
+        "403":
+          description: forbidden
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/SseEmitter"
   /api/partner/stream:
     get:
       tags:
@@ -886,6 +911,19 @@ components:
       properties:
         enabled:
           type: boolean
+    MergeRequest:
+      required:
+      - guestAccessToken
+      type: object
+      properties:
+        guestAccessToken:
+          type: string
+    MergeResponse:
+      type: object
+      properties:
+        moved:
+          type: integer
+          format: int32
     CreateBookingRequest:
       type: object
       properties:
