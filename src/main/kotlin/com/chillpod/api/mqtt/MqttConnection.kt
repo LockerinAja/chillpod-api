@@ -100,7 +100,7 @@ class MqttConnection(
         log.warn("mqtt connect failed, cause {}", error.message)
         if (client.state.isConnectedOrReconnect) return
         val delay = minOf(MAX_RETRY_SECONDS, 1L shl minOf(attempt, 5))
-        runCatching { retry.schedule(Runnable { connect(attempt + 1) }, delay, TimeUnit.SECONDS) }
+        runCatching { retry.schedule({ connect(attempt + 1) }, delay, TimeUnit.SECONDS) }
     }
 
     private fun onConnected() {

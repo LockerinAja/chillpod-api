@@ -42,7 +42,7 @@ class BookingService(
         val window = BookingRules.window(req.start, req.durationMin, clock.instant())
         try {
             return locks.withLock(req.locationId) {
-                tx.execute { createLocked(userId, req, window) }!!
+                tx.execute { createLocked(userId, req, window) }
             }
         } catch (e: DataIntegrityViolationException) {
             if (e.isExclusionViolation()) throw BookingConflictException()
@@ -53,7 +53,7 @@ class BookingService(
     fun cancel(userId: UUID, id: UUID): BookingDto {
         val locationId = (bookings.findByIdAndUserId(id, userId) ?: throw NotFoundException()).locationId
         return locks.withLock(locationId) {
-            tx.execute { cancelLocked(userId, id) }!!
+            tx.execute { cancelLocked(userId, id) }
         }
     }
 

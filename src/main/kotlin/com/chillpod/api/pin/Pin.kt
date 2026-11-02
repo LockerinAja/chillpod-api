@@ -35,8 +35,6 @@ class Pin(
 }
 
 interface PinRepository : JpaRepository<Pin, UUID> {
-    fun findAllByBookingId(bookingId: UUID): List<Pin>
-
     @Query(
         "SELECT p FROM Pin p WHERE p.locationId = :locationId " +
                 "AND p.usedAt IS NULL AND p.revokedAt IS NULL AND p.validTo > :now " +

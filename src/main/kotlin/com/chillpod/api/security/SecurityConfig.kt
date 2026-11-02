@@ -26,7 +26,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 class SecurityConfig(
     private val props: AppProperties,
     private val problemHandler: ProblemDetailSecurityHandler,
-    @Value("\${app.docs.public:false}") private val docsPublic: Boolean
+    @Value($$"${app.docs.public:false}") private val docsPublic: Boolean
 ) {
 
     @Bean

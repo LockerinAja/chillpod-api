@@ -45,6 +45,5 @@ class CommandLog(
 }
 
 interface CommandLogRepository : JpaRepository<CommandLog, UUID> {
-    fun findAllByBoxIdOrderByCreatedAtDesc(boxId: UUID): List<CommandLog>
     fun findAllByStateAndCreatedAtBefore(state: CommandState, cutoff: Instant): List<CommandLog>
 }

@@ -13,7 +13,7 @@ class MqttLanes {
         1,
         0L,
         TimeUnit.MILLISECONDS,
-        ArrayBlockingQueue<Runnable>(READING_QUEUE_SIZE),
+        ArrayBlockingQueue(READING_QUEUE_SIZE),
         daemon("mqtt-readings"),
         ThreadPoolExecutor.DiscardOldestPolicy(),
     )

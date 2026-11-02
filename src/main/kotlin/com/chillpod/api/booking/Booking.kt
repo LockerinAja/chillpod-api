@@ -50,7 +50,6 @@ class Booking(
 interface BookingRepository : JpaRepository<Booking, UUID> {
     fun findByIdAndUserId(id: UUID, userId: UUID): Booking?
     fun findAllByUserIdOrderByStartTimeDesc(userId: UUID): List<Booking>
-    fun findAllByStatusIn(statuses: Collection<BookingStatus>): List<Booking>
     fun findAllByBoxIdAndStatusIn(boxId: UUID, statuses: Collection<BookingStatus>): List<Booking>
     fun findAllByLocationIdAndStatusIn(locationId: UUID, statuses: Collection<BookingStatus>): List<Booking>
 

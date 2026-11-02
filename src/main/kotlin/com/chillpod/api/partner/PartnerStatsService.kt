@@ -81,7 +81,7 @@ class PartnerStatsService(
     private fun zone(tz: String?): ZoneId =
         try {
             ZoneId.of(tz ?: "UTC")
-        } catch (e: DateTimeException) {
+        } catch (_: DateTimeException) {
             throw ApiException(ErrorCode.VALIDATION_ERROR, "Unknown time zone")
         }
 

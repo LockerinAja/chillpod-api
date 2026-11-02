@@ -68,7 +68,7 @@ class StreamHub {
     }
 
     @PreDestroy
-    fun shutdown() = executor.shutdownNow()
+    fun shutdown(): List<Runnable?> = executor.shutdownNow()
 
     private fun deliver(sub: Subscriber, name: String, data: Any, id: String) {
         try {

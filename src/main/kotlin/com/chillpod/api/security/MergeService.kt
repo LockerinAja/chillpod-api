@@ -33,7 +33,7 @@ class MergeService(
     private fun guestId(token: String): UUID {
         val jwt: Jwt = try {
             jwtDecoder.decode(token)
-        } catch (e: JwtException) {
+        } catch (_: JwtException) {
             throw invalidGuestToken()
         }
         if (jwt.claims["is_anonymous"] != true) throw invalidGuestToken()
