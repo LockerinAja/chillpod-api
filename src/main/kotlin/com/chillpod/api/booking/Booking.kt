@@ -2,6 +2,8 @@ package com.chillpod.api.booking
 
 import com.chillpod.api.common.LowercaseEnumConverter
 import jakarta.persistence.*
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -68,4 +70,13 @@ interface BookingRepository : JpaRepository<Booking, UUID> {
 
     @Query("SELECT b.id FROM Booking b WHERE b.status IN :statuses AND b.endTime <= :now ORDER BY b.endTime")
     fun findEndedIds(statuses: Collection<BookingStatus>, now: Instant): List<UUID>
+
+    @Query(
+        "SELECT b FROM Booking b WHERE b.locationId IN :locationIds AND b.status IN :statuses " +
+                "AND b.startTime >= :from AND b.startTime < :to"
+    )
+    fun search(
+        locationIds: Collection<UUID>, statuses: Collection<BookingStatus>,
+        from: Instant, to: Instant, pageable: Pageable,
+    ): Page<Booking>
 }

@@ -120,7 +120,7 @@ class BookingService(
 
     private fun toDto(booking: Booking): BookingDto = toDtos(listOf(booking)).first()
 
-    private fun toDtos(list: List<Booking>): List<BookingDto> {
+    fun toDtos(list: List<Booking>): List<BookingDto> {
         if (list.isEmpty()) return emptyList()
         val boxMap = boxes.findAllById(list.map { it.boxId }.toSet()).associateBy { it.id!! }
         val locationMap = locations.findAllById(list.map { it.locationId }.toSet()).associateBy { it.id!! }

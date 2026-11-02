@@ -480,6 +480,133 @@ paths:
                 - $ref: "#/components/schemas/BookingStatusEvent"
                 - $ref: "#/components/schemas/NotificationEvent"
                 - $ref: "#/components/schemas/CommandResultEvent"
+  /api/partner/stats/weekly-comparison:
+    get:
+      tags:
+      - Partner
+      summary: "Booking count and average duration, this week against last week"
+      operationId: getWeeklyComparison
+      parameters:
+      - name: locationId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: tz
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WeeklyComparisonDto"
+        "400":
+          description: validation_error
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WeeklyComparisonDto"
+  /api/partner/stats/bookings-per-day:
+    get:
+      tags:
+      - Partner
+      summary: "Bookings per local day, zero-filled"
+      operationId: getBookingsPerDay
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: locationId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: tz
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DayCountDto"
+        "400":
+          description: validation_error
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DayCountDto"
+  /api/partner/overview:
+    get:
+      tags:
+      - Partner
+      summary: "Owned locations with box status, latest reading and latency"
+      operationId: getPartnerOverview
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OverviewDto"
+        "400":
+          description: validation_error
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OverviewDto"
+  /api/partner/latency:
+    get:
+      tags:
+      - Partner
+      summary: Current and last hour device latency per owned location
+      operationId: getPartnerLatency
+      parameters:
+      - name: locationId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LocationLatencyDto"
+        "400":
+          description: validation_error
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LocationLatencyDto"
   /api/partner/boxes/{boxId}/samples:
     get:
       tags:
@@ -522,6 +649,108 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/SampleDto"
+  /api/partner/boxes/{boxId}/booking:
+    get:
+      tags:
+      - Partner
+      summary: Current booking of an owned box
+      operationId: getPartnerBoxBooking
+      parameters:
+      - name: boxId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BookingDto"
+        "204":
+          description: no current booking
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BookingDto"
+        "400":
+          description: validation_error
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BookingDto"
+  /api/partner/bookings:
+    get:
+      tags:
+      - Partner
+      summary: "Bookings of owned locations, paged and sortable"
+      operationId: listPartnerBookings
+      parameters:
+      - name: locationId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - BOOKED
+          - IN_USE
+          - DELIVERED
+          - PICKED_UP
+          - OVERDUE
+          - COMPLETED
+          - CANCELLED
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageDtoBookingDto"
+        "400":
+          description: validation_error
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageDtoBookingDto"
   /api/me:
     get:
       tags:
@@ -864,6 +1093,113 @@ components:
         timeout:
           type: integer
           format: int64
+    WeekStatsDto:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date-time
+        to:
+          type: string
+          format: date-time
+        bookings:
+          type: integer
+          format: int64
+        avgDurationMin:
+          type: number
+          format: double
+    WeeklyComparisonDto:
+      type: object
+      properties:
+        thisWeek:
+          $ref: "#/components/schemas/WeekStatsDto"
+        lastWeek:
+          $ref: "#/components/schemas/WeekStatsDto"
+    DayCountDto:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        bookings:
+          type: integer
+          format: int64
+    BoxOverviewDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        hasCooler:
+          type: boolean
+        status:
+          type: string
+          enum:
+          - AVAILABLE
+          - BOOKED
+          - IN_USE
+          - OFFLINE
+          - DEACTIVATED
+          - MAINTENANCE
+        currentBookingId:
+          type: string
+          format: uuid
+        reading:
+          $ref: "#/components/schemas/ReadingEvent"
+    LocationOverviewDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        address:
+          type: string
+        latencyMs:
+          type: integer
+          format: int32
+        latencyTs:
+          type: string
+          format: date-time
+        boxes:
+          type: array
+          items:
+            $ref: "#/components/schemas/BoxOverviewDto"
+    OverviewDto:
+      type: object
+      properties:
+        locations:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocationOverviewDto"
+    LatencyPointDto:
+      type: object
+      properties:
+        ts:
+          type: string
+          format: date-time
+        rttMs:
+          type: integer
+          format: int32
+    LocationLatencyDto:
+      type: object
+      properties:
+        locationId:
+          type: string
+          format: uuid
+        currentMs:
+          type: integer
+          format: int32
+        currentTs:
+          type: string
+          format: date-time
+        series:
+          type: array
+          items:
+            $ref: "#/components/schemas/LatencyPointDto"
     SampleDto:
       type: object
       properties:
@@ -884,6 +1220,22 @@ components:
           type: boolean
         coolerOn:
           type: boolean
+    PageDtoBookingDto:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingDto"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
     MeResponse:
       type: object
       properties:
