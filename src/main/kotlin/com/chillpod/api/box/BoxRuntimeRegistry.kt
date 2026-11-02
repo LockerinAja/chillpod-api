@@ -61,6 +61,8 @@ class BoxRuntimeRegistry(
             }
         }.filter { it.reading != null }
 
+    fun onlineLocationIds(): List<UUID> = locations.values.filter { it.online }.map { it.id }
+
     private fun load(locId: UUID): LocationRuntime {
         val partner = jdbc.queryForObject(
             "SELECT partner_user_id FROM locations WHERE id = ?", UUID::class.java, locId,
