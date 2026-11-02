@@ -8,16 +8,8 @@ plugins {
 }
 
 group = "com.chillpod"
-version = "0.0.1-SNAPSHOT"
+version = "1.0"
 description = "chillpod-api"
-
-val envVariables = file(".env")
-    .readLines()
-    .filter { it.isNotBlank() && !it.startsWith("#") }
-    .associate {
-        val (key, value) = it.split("=", limit = 2)
-        key.trim() to value.trim()
-    }
 
 java {
     toolchain {
@@ -66,7 +58,16 @@ openApi {
 }
 
 tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
-    environment(envVariables)
+    val envFile = rootProject.file(".env")
+
+    if (envFile.exists()) {
+        envFile.readLines()
+            .filter { it.isNotBlank() && !it.trimStart().startsWith("#") }
+            .forEach { line ->
+                val (key, value) = line.split("=", limit = 2)
+                environment(key.trim(), value.trim())
+            }
+    }
 }
 
 tasks.withType<Test> {

@@ -1,0 +1,51 @@
+name: Build and deploy JAR app to Azure Web App - chillpod-api
+
+on:
+  push:
+    branches:
+      - 'main'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java version
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+
+      - name: Build Spring Boot application
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean bootJar
+
+      - name: Prepare executable JAR
+        run: |
+          JAR_PATH=$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-plain.jar' -print -quit)
+          test -n "$JAR_PATH"
+          mkdir -p staging
+          cp "$JAR_PATH" staging/app.jar
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_02152F7429F44E899D16C61BE7E5D895 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_3677F8D52B4A4C38B1BD5DD366A4CE09 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_F353E4AA4B084C6489CDECFCC69AE6BD }}
+
+      - name: Deploy to Azure Web App
+        id: deploy-to-webapp
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: 'chillpod-api'
+          slot-name: 'Production'
+          package: staging/app.jar
