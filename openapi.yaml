@@ -8,6 +8,236 @@ servers:
 security:
 - bearerAuth: []
 paths:
+  /api/partner/locations/{locationId}/deactivate-all:
+    post:
+      tags:
+      - Partner
+      summary: Deactivate every box of a location
+      operationId: partnerDeactivateAll
+      parameters:
+      - name: locationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BulkCommandAcceptedResponse"
+        "409":
+          description: device_offline
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BulkCommandAcceptedResponse"
+        "202":
+          description: accepted
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BulkCommandAcceptedResponse"
+  /api/partner/boxes/{boxId}/unlock:
+    post:
+      tags:
+      - Partner
+      summary: Force unlock a box
+      operationId: partnerUnlock
+      parameters:
+      - name: boxId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "409":
+          description: device_offline
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "202":
+          description: accepted
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+  /api/partner/boxes/{boxId}/reset:
+    post:
+      tags:
+      - Partner
+      summary: Force the box back to Available and complete its booking
+      operationId: partnerReset
+      parameters:
+      - name: boxId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "409":
+          description: device_offline
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "202":
+          description: accepted
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+  /api/partner/boxes/{boxId}/maintenance:
+    post:
+      tags:
+      - Partner
+      summary: Set or clear maintenance on a box
+      operationId: partnerMaintenance
+      parameters:
+      - name: boxId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaintenanceRequest"
+        required: true
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "409":
+          description: device_offline
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "202":
+          description: accepted
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+  /api/partner/boxes/{boxId}/deactivate:
+    post:
+      tags:
+      - Partner
+      summary: Deactivate a box
+      operationId: partnerDeactivate
+      parameters:
+      - name: boxId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "409":
+          description: device_offline
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "202":
+          description: accepted
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+  /api/partner/boxes/{boxId}/cooler-off:
+    post:
+      tags:
+      - Partner
+      summary: Switch off the cooler of a box
+      operationId: partnerCoolerOff
+      parameters:
+      - name: boxId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "409":
+          description: device_offline
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "202":
+          description: accepted
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+  /api/partner/boxes/{boxId}/activate:
+    post:
+      tags:
+      - Partner
+      summary: Activate a box
+      operationId: partnerActivate
+      parameters:
+      - name: boxId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "409":
+          description: device_offline
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "202":
+          description: accepted
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
   /api/bookings:
     get:
       tags:
@@ -66,6 +296,44 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/CreateBookingResponse"
+  /api/bookings/{id}/unlock:
+    post:
+      tags:
+      - Command
+      summary: Remote unlock for a started booking
+      operationId: unlockBooking
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "202":
+          description: accepted
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "404":
+          description: not_found
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "409":
+          description: device_offline or booking_ended
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
   /api/bookings/{id}/delivery-pin:
     post:
       tags:
@@ -86,6 +354,44 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/DeliveryPinResponse"
+  /api/bookings/{id}/cooler-off:
+    post:
+      tags:
+      - Command
+      summary: Switch off the cooler of a running Cooling booking
+      operationId: coolerOffBooking
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "202":
+          description: accepted
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "404":
+          description: not_found
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "409":
+          description: device_offline or booking_ended
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
+        "400":
+          description: validation_error
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandAcceptedResponse"
   /api/bookings/{id}/cancel:
     post:
       tags:
@@ -127,6 +433,7 @@ paths:
                 oneOf:
                 - $ref: "#/components/schemas/BookingStatusEvent"
                 - $ref: "#/components/schemas/NotificationEvent"
+                - $ref: "#/components/schemas/CommandResultEvent"
   /api/stream/boxes/{boxId}:
     get:
       tags:
@@ -172,6 +479,7 @@ paths:
                 - $ref: "#/components/schemas/BoxStatusEvent"
                 - $ref: "#/components/schemas/BookingStatusEvent"
                 - $ref: "#/components/schemas/NotificationEvent"
+                - $ref: "#/components/schemas/CommandResultEvent"
   /api/partner/boxes/{boxId}/samples:
     get:
       tags:
@@ -288,6 +596,26 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/AvailabilityResponse"
+  /api/commands/{commandId}:
+    get:
+      tags:
+      - Command
+      summary: Result of a command issued by the caller
+      operationId: getCommand
+      parameters:
+      - name: commandId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "404":
+          description: not_found
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommandDto"
   /api/bookings/{id}:
     get:
       tags:
@@ -310,6 +638,25 @@ paths:
                 $ref: "#/components/schemas/BookingDto"
 components:
   schemas:
+    BulkCommandAcceptedResponse:
+      type: object
+      properties:
+        commandIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    CommandAcceptedResponse:
+      type: object
+      properties:
+        commandId:
+          type: string
+          format: uuid
+    MaintenanceRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
     CreateBookingRequest:
       type: object
       properties:
@@ -434,6 +781,36 @@ components:
         ts:
           type: string
           format: date-time
+    CommandResultEvent:
+      type: object
+      properties:
+        commandId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - unlock
+          - deactivate
+          - activate
+          - maintenance_on
+          - maintenance_off
+          - cooler_off
+          - reset
+        boxId:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - PENDING
+          - SUCCESS
+          - FAILED
+        error:
+          type: string
+        ts:
+          type: string
+          format: date-time
     ReadingEvent:
       type: object
       properties:
@@ -538,6 +915,39 @@ components:
         freeBoxes:
           type: integer
           format: int32
+    CommandDto:
+      type: object
+      properties:
+        commandId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - unlock
+          - deactivate
+          - activate
+          - maintenance_on
+          - maintenance_off
+          - cooler_off
+          - reset
+        boxId:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - PENDING
+          - SUCCESS
+          - FAILED
+        error:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
   securitySchemes:
     bearerAuth:
       type: http

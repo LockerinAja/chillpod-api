@@ -27,7 +27,8 @@ class PartnerStreamController(private val service: StreamService) {
             content = [Content(
                 mediaType = MediaType.TEXT_EVENT_STREAM_VALUE,
                 schema = Schema(
-                    oneOf = [ReadingEvent::class, BoxStatusEvent::class, BookingStatusEvent::class, NotificationEvent::class],
+                    oneOf = [ReadingEvent::class, BoxStatusEvent::class, BookingStatusEvent::class,
+                        NotificationEvent::class, CommandResultEvent::class],
                 ),
             )],
         ),

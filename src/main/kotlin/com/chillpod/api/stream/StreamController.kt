@@ -48,7 +48,7 @@ class StreamController(private val service: StreamService) {
             responseCode = "200",
             content = [Content(
                 mediaType = MediaType.TEXT_EVENT_STREAM_VALUE,
-                schema = Schema(oneOf = [BookingStatusEvent::class, NotificationEvent::class]),
+                schema = Schema(oneOf = [BookingStatusEvent::class, NotificationEvent::class, CommandResultEvent::class]),
             )],
         ),
     )
