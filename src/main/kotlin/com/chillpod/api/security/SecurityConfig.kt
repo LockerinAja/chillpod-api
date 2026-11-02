@@ -77,7 +77,7 @@ class SecurityConfig(
         val config = CorsConfiguration().apply {
             allowedOrigins = props.cors.allowedOrigins
             allowedMethods = props.cors.allowedMethods
-            allowedHeaders = listOf("Authorization", "Content-Type")
+            allowedHeaders = listOf("Authorization", "Content-Type", "Accept", "Last-Event-ID")
             maxAge = 3600
         }
         return UrlBasedCorsConfigurationSource().apply {

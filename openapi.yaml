@@ -112,6 +112,66 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/BookingDto"
+  /api/stream/me:
+    get:
+      tags:
+      - Stream
+      summary: Own booking status changes and notifications
+      operationId: streamMe
+      responses:
+        "200":
+          description: OK
+          content:
+            text/event-stream:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/BookingStatusEvent"
+                - $ref: "#/components/schemas/NotificationEvent"
+  /api/stream/boxes/{boxId}:
+    get:
+      tags:
+      - Stream
+      summary: Live readings and status of a box with an active booking
+      operationId: streamBox
+      parameters:
+      - name: boxId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "403":
+          description: forbidden
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/SseEmitter"
+        "200":
+          description: OK
+          content:
+            text/event-stream:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/ReadingEvent"
+                - $ref: "#/components/schemas/BoxStatusEvent"
+  /api/partner/stream:
+    get:
+      tags:
+      - Partner
+      summary: "Live readings, box status and notifications for owned locations"
+      operationId: streamPartner
+      responses:
+        "200":
+          description: OK
+          content:
+            text/event-stream:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/ReadingEvent"
+                - $ref: "#/components/schemas/BoxStatusEvent"
+                - $ref: "#/components/schemas/BookingStatusEvent"
+                - $ref: "#/components/schemas/NotificationEvent"
   /api/partner/boxes/{boxId}/samples:
     get:
       tags:
@@ -328,6 +388,105 @@ components:
         validTo:
           type: string
           format: date-time
+    BookingStatusEvent:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        boxId:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - BOOKED
+          - IN_USE
+          - DELIVERED
+          - PICKED_UP
+          - OVERDUE
+          - COMPLETED
+          - CANCELLED
+        ts:
+          type: string
+          format: date-time
+    NotificationEvent:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - DELIVERY_DETECTED
+          - BOOKING_OVERDUE
+          - BOX_OFFLINE
+        locationId:
+          type: string
+          format: uuid
+        boxId:
+          type: string
+          format: uuid
+        bookingId:
+          type: string
+          format: uuid
+        ts:
+          type: string
+          format: date-time
+    ReadingEvent:
+      type: object
+      properties:
+        boxId:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        ts:
+          type: string
+          format: date-time
+        temperatureC:
+          type: number
+          format: float
+        humidityPct:
+          type: number
+          format: float
+        objectPresent:
+          type: boolean
+        doorOpen:
+          type: boolean
+        locked:
+          type: boolean
+        coolerOn:
+          type: boolean
+    BoxStatusEvent:
+      type: object
+      properties:
+        locationId:
+          type: string
+          format: uuid
+        boxId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - AVAILABLE
+          - BOOKED
+          - IN_USE
+          - OFFLINE
+          - DEACTIVATED
+          - MAINTENANCE
+        ts:
+          type: string
+          format: date-time
+    SseEmitter:
+      type: object
+      properties:
+        timeout:
+          type: integer
+          format: int64
     SampleDto:
       type: object
       properties:

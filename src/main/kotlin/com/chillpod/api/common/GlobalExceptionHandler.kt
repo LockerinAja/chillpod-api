@@ -12,10 +12,12 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
 
     private val log = LoggerFactory.getLogger(javaClass)
-
+    
     @ExceptionHandler(ApiException::class)
     fun handleApi(ex: ApiException): ResponseEntity<ProblemDetail> =
-        ResponseEntity.status(ex.errorCode.status).body(problemOf(ex.errorCode, ex.message))
+        ResponseEntity.status(ex.errorCode.status)
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .body(problemOf(ex.errorCode, ex.message))
 
     @ExceptionHandler(AccessDeniedException::class)
     fun handleAccessDenied(ex: AccessDeniedException): ResponseEntity<ProblemDetail> =
