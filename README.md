@@ -26,7 +26,8 @@ Fill `.env`:
 | Variable              | Purpose                                        |
 |-----------------------|------------------------------------------------|
 | `SERVER_PORT`         | HTTP port, default 8080                        |
-| `CORS_ORIGIN`         | Frontend origin                                |
+| `CORS_ORIGIN`         | Primary frontend origin                        |
+| `CORS_ALLOWED_ORIGINS`| Optional additional origins, comma-separated   |
 | `DB_URL`              | JDBC URL, session pooler, includes the DB user |
 | `DB_PASSWORD`         | DB password                                    |
 | `SUPABASE_ISSUER_URL` | JWT issuer                                     |
