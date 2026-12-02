@@ -39,7 +39,7 @@ interface BoxRepository : JpaRepository<Box, UUID> {
     @Query(
         value = """
             SELECT b.* FROM boxes b
-            WHERE b.location_id = :locationid
+            WHERE b.location_id = :locationId
               AND b.admin_state = 'available'
               AND (:cooling = FALSE OR b.has_cooler = TRUE)
               AND NOT EXISTS (
