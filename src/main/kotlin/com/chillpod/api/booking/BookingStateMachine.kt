@@ -50,8 +50,11 @@ class BookingStateMachine(
     fun onPinUsed(locId: UUID, boxId: UUID, pinId: UUID?, ts: Instant) {
         locks.withLock(locId) {
             val pin = pinId?.let { pinRepository.findById(it).orElse(null) } ?: return@withLock
-            if (pin.type != PinType.DELIVERY) return@withLock
+            if (pin.type != PinType.DELIVERY || pin.locationId != locId || pin.boxId != boxId) return@withLock
+            val firstUse = pin.usedAt == null
+            val revoked = pin.revokedAt != null
             pinService.markUsed(pin.id!!, ts)
+            if (!firstUse || revoked) return@withLock
             val rt = registry.box(locId, boxId) ?: return@withLock
             val booking = bookingAt(boxId, ts) ?: return@withLock
             track(rt, booking)
