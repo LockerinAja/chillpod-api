@@ -37,6 +37,18 @@ class CommandController(private val service: CommandService) {
     fun coolerOff(user: CurrentUser, @PathVariable id: UUID) =
         CommandAcceptedResponse(service.coolerOffBooking(user.id, id))
 
+    @Operation(operationId = "coolerOnBooking", summary = "Switch the cooler back on during a running Cooling booking")
+    @ApiResponses(
+        ApiResponse(responseCode = "202", description = "accepted"),
+        ApiResponse(responseCode = "400", description = "validation_error"),
+        ApiResponse(responseCode = "404", description = "not_found"),
+        ApiResponse(responseCode = "409", description = "device_offline or booking_ended"),
+    )
+    @PostMapping("/api/bookings/{id}/cooler-on")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    fun coolerOn(user: CurrentUser, @PathVariable id: UUID) =
+        CommandAcceptedResponse(service.coolerOnBooking(user.id, id))
+
     @Operation(operationId = "getCommand", summary = "Result of a command issued by the caller")
     @ApiResponses(ApiResponse(responseCode = "404", description = "not_found"))
     @GetMapping("/api/commands/{commandId}")

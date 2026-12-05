@@ -77,7 +77,8 @@ class CommandResultHandler(
                 if (it.adminState == BoxAdminState.MAINTENANCE) it.adminState = BoxAdminState.AVAILABLE
             }
 
-            CommandType.COOLER_OFF -> suppressCooler(entry)
+            CommandType.COOLER_OFF -> setCoolerSuppressed(entry, true)
+            CommandType.COOLER_ON -> setCoolerSuppressed(entry, false)
             CommandType.UNLOCK, CommandType.RESET -> return
         }
         pins.requestRepublish(entry.locationId)
@@ -87,10 +88,10 @@ class CommandResultHandler(
         boxes.findById(boxId).ifPresent { it.adminState = state }
     }
 
-    private fun suppressCooler(entry: CommandLog) {
+    private fun setCoolerSuppressed(entry: CommandLog, suppressed: Boolean) {
         val bookingId = registry.view(entry.locationId, entry.boxId)?.currentBookingId ?: return
         bookings.findById(bookingId).ifPresent {
-            if (it.mode == BookingMode.COOLING) it.coolerSuppressed = true
+            if (it.mode == BookingMode.COOLING) it.coolerSuppressed = suppressed
         }
     }
 

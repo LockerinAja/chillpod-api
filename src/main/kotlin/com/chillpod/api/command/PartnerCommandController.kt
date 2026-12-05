@@ -43,7 +43,14 @@ class PartnerCommandController(private val service: CommandService) {
     @Operation(operationId = "partnerCoolerOff", summary = "Switch off the cooler of a box")
     @PostMapping("/boxes/{boxId}/cooler-off")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    fun coolerOff(user: CurrentUser, @PathVariable boxId: UUID) = accept(user, boxId, CommandType.COOLER_OFF)
+    fun coolerOff(user: CurrentUser, @PathVariable boxId: UUID) =
+        CommandAcceptedResponse(service.partnerCoolerOff(user, boxId))
+
+    @Operation(operationId = "partnerCoolerOn", summary = "Switch the cooler of a box back on")
+    @PostMapping("/boxes/{boxId}/cooler-on")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    fun coolerOn(user: CurrentUser, @PathVariable boxId: UUID) =
+        CommandAcceptedResponse(service.partnerCoolerOn(user, boxId))
 
     @Operation(operationId = "partnerReset", summary = "Force the box back to Available and complete its booking")
     @PostMapping("/boxes/{boxId}/reset")

@@ -6,7 +6,8 @@ CREATE TABLE public.command_log
     user_id      uuid        NOT NULL,
     type         text        NOT NULL
         CHECK (type IN
-               ('unlock', 'deactivate', 'activate', 'maintenance_on', 'maintenance_off', 'cooler_off', 'reset')),
+               ('unlock', 'deactivate', 'activate', 'maintenance_on', 'maintenance_off', 'cooler_off', 'cooler_on',
+                'reset')),
     params       jsonb,
     state        text        NOT NULL DEFAULT 'pending'
         CHECK (state IN ('pending', 'success', 'failed')),

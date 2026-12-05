@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import java.time.Instant
 import java.util.*
 
-enum class CommandType { UNLOCK, DEACTIVATE, ACTIVATE, MAINTENANCE_ON, MAINTENANCE_OFF, COOLER_OFF, RESET }
+enum class CommandType { UNLOCK, DEACTIVATE, ACTIVATE, MAINTENANCE_ON, MAINTENANCE_OFF, COOLER_OFF, COOLER_ON, RESET }
 
 @Converter(autoApply = true)
 class CommandTypeConverter : LowercaseEnumConverter<CommandType>(CommandType::class.java)

@@ -30,10 +30,39 @@ class CommandService(
 
     fun coolerOffBooking(userId: UUID, bookingId: UUID): UUID {
         val booking = startedBooking(userId, bookingId)
+        requireCoolingWindow(booking)
+        return applyState(userId, booking.locationId, booking.boxId, CommandType.COOLER_OFF)
+    }
+
+    fun partnerCoolerOff(user: CurrentUser, boxId: UUID): UUID {
+        guard.requireBox(user, boxId)
+        val box = boxes.findById(boxId).orElseThrow { NotFoundException() }
+        return applyState(user.id, box.locationId, boxId, CommandType.COOLER_OFF)
+    }
+
+    fun coolerOnBooking(userId: UUID, bookingId: UUID): UUID {
+        val booking = startedBooking(userId, bookingId)
+        requireCoolingWindow(booking)
+        return applyState(userId, booking.locationId, booking.boxId, CommandType.COOLER_ON)
+    }
+
+    fun partnerCoolerOn(user: CurrentUser, boxId: UUID): UUID {
+        guard.requireBox(user, boxId)
+        val box = boxes.findById(boxId).orElseThrow { NotFoundException() }
+        return applyState(user.id, box.locationId, boxId, CommandType.COOLER_ON)
+    }
+
+    private fun applyState(userId: UUID, locationId: UUID, boxId: UUID, type: CommandType): UUID {
+        if (!registry.location(locationId).online) throw DeviceOfflineException()
+        val id = logs.saveAndFlush(CommandLog(boxId, locationId, userId, type)).id!!
+        handler.complete(id, true, null)
+        return id
+    }
+
+    private fun requireCoolingWindow(booking: Booking) {
         if (booking.mode != BookingMode.COOLING || !clock.instant().isBefore(booking.endTime)) {
-            throw ApiException(ErrorCode.VALIDATION_ERROR, "Cooler can only be switched off during a Cooling booking")
+            throw ApiException(ErrorCode.VALIDATION_ERROR, "Cooler can only be switched during a Cooling booking")
         }
-        return issue(userId, booking.locationId, booking.boxId, CommandType.COOLER_OFF)
     }
 
     fun partnerCommand(user: CurrentUser, boxId: UUID, type: CommandType): UUID {

@@ -193,15 +193,14 @@ ignores `ts`.
 }
 ```
 
-| Type              | Device behavior                                                                                                           |
-|-------------------|---------------------------------------------------------------------------------------------------------------------------|
-| `unlock`          | Release the lock for about 5 seconds, then relock                                                                         |
-| `deactivate`      | Disable the keypad for the box. Remote `unlock` commands still work                                                       |
-| `activate`        | Enable the keypad for the box                                                                                             |
-| `maintenance_on`  | Acknowledge only. May show a marker on the LCD                                                                            |
-| `maintenance_off` | Acknowledge only                                                                                                          |
-| `cooler_off`      | Stop the cooler now and keep it off until the object is removed or the `cooling` flag changes in a later `config` message |
-| `reset`           | Relock, clear local door and object state, and resume normal control                                                      |
+| Type              | Device behavior                                                      |
+|-------------------|----------------------------------------------------------------------|
+| `unlock`          | Release the lock for about 5 seconds, then relock                    |
+| `deactivate`      | Disable the keypad for the box. Remote `unlock` commands still work  |
+| `activate`        | Enable the keypad for the box                                        |
+| `maintenance_on`  | Acknowledge only. May show a marker on the LCD                       |
+| `maintenance_off` | Acknowledge only                                                     |
+| `reset`           | Relock, clear local door and object state, and resume normal control |
 
 Rules.
 
