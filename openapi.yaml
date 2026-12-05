@@ -850,6 +850,59 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/AvailabilityResponse"
+  /api/locations/{id}/availability/calendar:
+    get:
+      tags:
+      - Location
+      summary: Available box counts at 30-minute starts for up to eight days
+      description: Returns counts without booking identities. The to time is exclusive; each slot checks the selected duration.
+      operationId: getCalendarAvailability
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: mode
+        in: query
+        required: true
+        schema:
+          type: string
+          enum: [NORMAL, COOLING]
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: durationMin
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 30
+          maximum: 360
+          multipleOf: 30
+      responses:
+        "200":
+          description: Availability for the requested starts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalendarAvailabilityResponse"
+        "400":
+          description: Invalid calendar range
+        "404":
+          description: Location not found
+        "422":
+          description: Invalid start or duration
   /api/commands/{commandId}:
     get:
       tags:
@@ -1302,6 +1355,24 @@ components:
       properties:
         available:
           type: boolean
+        freeBoxes:
+          type: integer
+          format: int32
+    CalendarAvailabilityResponse:
+      type: object
+      properties:
+        online:
+          type: boolean
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarAvailabilitySlot"
+    CalendarAvailabilitySlot:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date-time
         freeBoxes:
           type: integer
           format: int32

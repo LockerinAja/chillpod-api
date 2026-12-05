@@ -3,6 +3,8 @@ package com.chillpod.api.box
 import com.chillpod.api.booking.AvailabilityResponse
 import com.chillpod.api.booking.BookingMode
 import com.chillpod.api.booking.BookingService
+import com.chillpod.api.booking.CalendarAvailabilityResponse
+import com.chillpod.api.booking.CalendarAvailabilityService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
@@ -18,6 +20,7 @@ import java.util.*
 class LocationController(
     private val service: LocationService,
     private val bookingService: BookingService,
+    private val calendarAvailability: CalendarAvailabilityService,
 ) {
     @Operation(operationId = "listLocations", summary = "Locations with address and free box count")
     @GetMapping
@@ -35,4 +38,14 @@ class LocationController(
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) start: Instant?,
         @RequestParam durationMin: Int,
     ): AvailabilityResponse = bookingService.availability(id, mode, start, durationMin)
+    @Operation(operationId = "getCalendarAvailability", summary = "Available box counts at 30-minute starts for up to eight days")
+    @GetMapping("/{id}/availability/calendar")
+    fun calendarAvailability(
+        @PathVariable id: UUID,
+        @RequestParam mode: BookingMode,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) from: Instant,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) to: Instant,
+        @RequestParam durationMin: Int,
+    ): CalendarAvailabilityResponse = calendarAvailability.get(id, mode, from, to, durationMin)
+
 }
