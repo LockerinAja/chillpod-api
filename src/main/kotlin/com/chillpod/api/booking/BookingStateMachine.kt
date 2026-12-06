@@ -6,11 +6,14 @@ import com.chillpod.api.box.BoxStatusService
 import com.chillpod.api.common.LocationLocks
 import com.chillpod.api.common.Notification
 import com.chillpod.api.common.NotificationType
+import com.chillpod.api.pin.ConfigChanged
 import com.chillpod.api.pin.PinRepository
 import com.chillpod.api.pin.PinService
 import com.chillpod.api.pin.PinType
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
+import org.springframework.transaction.event.TransactionPhase
+import org.springframework.transaction.event.TransactionalEventListener
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Clock
 import java.time.Duration
@@ -130,6 +133,7 @@ class BookingStateMachine(
                 if (booking.status == BookingStatus.DELIVERED && rt.doorOpenedSinceDelivery) {
                     if (transition(booking, setOf(BookingStatus.DELIVERED), BookingStatus.PICKED_UP, ts)) {
                         rt.doorOpenedSinceDelivery = false
+                        pinService.requestRepublish(locId)
                     }
                 }
                 completeIfCleared(rt, booking, ts)
@@ -177,6 +181,28 @@ class BookingStateMachine(
             status.refreshLocation(locId)
             done
         }
+
+    fun syncObject(locId: UUID) {
+        locks.withLock(locId) {
+            if (!registry.location(locId).online) return@withLock
+            val now = clock.instant()
+            bookingRepository.findAllByLocationIdAndStatusIn(
+                locId, setOf(BookingStatus.BOOKED, BookingStatus.IN_USE),
+            ).filter { !it.startTime.isAfter(now) }.forEach { booking ->
+                val rt = registry.box(locId, booking.boxId) ?: return@forEach
+                if (rt.reading == null) return@forEach
+                if (booking.status == BookingStatus.BOOKED && rt.objectPresent) {
+                    transition(booking, setOf(BookingStatus.BOOKED), BookingStatus.IN_USE, now)
+                } else if (booking.status == BookingStatus.IN_USE && !rt.objectPresent) {
+                    transition(booking, setOf(BookingStatus.IN_USE), BookingStatus.BOOKED, now)
+                }
+            }
+            status.refreshLocation(locId)
+        }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    fun onConfigChanged(e: ConfigChanged) = syncObject(e.locationId)
 
     private fun completeIfCleared(rt: BoxRuntime, booking: Booking, ts: Instant) {
         if (ts.isBefore(booking.endTime)) return

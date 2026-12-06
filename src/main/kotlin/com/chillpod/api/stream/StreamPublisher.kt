@@ -31,11 +31,11 @@ class StreamPublisher(
 
     @EventListener
     fun onBookingStatus(e: BookingStatusChanged) {
-        hub.sendToUser(
-            e.userId,
-            "booking_status",
-            BookingStatusEvent(e.bookingId, e.boxId, e.locationId, e.newStatus, e.ts),
-        )
+        val event = BookingStatusEvent(e.bookingId, e.boxId, e.locationId, e.newStatus, e.ts)
+        val partnerId = registry.location(e.locationId).partnerUserId
+        hub.publish("booking_status", event) {
+            it.kind != StreamKind.BOX && (it.userId == e.userId || it.userId == partnerId)
+        }
         if (e.newStatus in TERMINAL) hub.closeBooking(e.bookingId)
     }
 

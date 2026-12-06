@@ -94,7 +94,7 @@ class BookingService(
     private fun cancelLocked(userId: UUID, id: UUID): BookingDto {
         val booking = bookings.findByIdAndUserId(id, userId) ?: throw NotFoundException()
         val now = clock.instant()
-        if (booking.status != BookingStatus.BOOKED || !now.isBefore(booking.startTime)) {
+        if (booking.status != BookingStatus.BOOKED || booking.deliveryPinUsed || !now.isBefore(booking.endTime)) {
             throw BookingNotCancellableException()
         }
         booking.status = BookingStatus.CANCELLED

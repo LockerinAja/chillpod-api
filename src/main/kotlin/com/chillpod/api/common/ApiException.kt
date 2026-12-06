@@ -12,7 +12,7 @@ class InvalidDurationException(message: String = "Duration must be a multiple of
 class BookingConflictException(message: String = "No box is free for the requested range") :
     ApiException(ErrorCode.BOOKING_CONFLICT, message)
 
-class BookingNotCancellableException(message: String = "Booking can only be cancelled before it starts") :
+class BookingNotCancellableException(message: String = "Booking can only be cancelled while it is not in use") :
     ApiException(ErrorCode.BOOKING_NOT_CANCELLABLE, message)
 
 class BookingEndedException(message: String = "Booking has ended") :

@@ -63,7 +63,7 @@ class ConfigPublisher(
         val boxes = boxRepository.findAllByLocationId(locationId).map {
             BoxFlagMsg(
                 boxId = it.id!!,
-                enabled = it.adminState != BoxAdminState.DEACTIVATED,
+                enabled = it.adminState == BoxAdminState.AVAILABLE,
                 cooling = it.id in cooling,
             )
         }

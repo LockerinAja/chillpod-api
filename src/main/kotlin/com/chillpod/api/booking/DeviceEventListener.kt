@@ -25,9 +25,12 @@ class DeviceEventListener(
     @EventListener
     fun onReading(e: ReadingReceived) {
         val loc = registry.location(e.locId)
-        registry.box(e.locId, e.boxId)?.applyReading(e.reading)
+        val rt = registry.box(e.locId, e.boxId)
+        val before = rt?.objectPresent
+        rt?.applyReading(e.reading)
         loc.lastSeen = clock.instant()
         if (!loc.online) status.markOnline(e.locId)
+        if (rt != null && rt.objectPresent != before) machine.syncObject(e.locId)
     }
 
     @EventListener
